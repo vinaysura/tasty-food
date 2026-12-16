@@ -1,4 +1,5 @@
 
+
 import { useSelector, useDispatch } from "react-redux";
 
 import {
@@ -11,6 +12,7 @@ import {
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
+import QRCode from "react-qr-code";
 import "./Cart.css";
 
 function Cart() {
@@ -87,14 +89,12 @@ function Cart() {
       ) : (
 
         <>
-
           <div className="cart-items-list">
 
             {cartItems.map((item) => (
 
               <div className="cart-item" key={item.name}>
 
-                {/* Product Image */}
                 <img
                   className="cart-product-image"
                   src={item.image}
@@ -105,15 +105,12 @@ function Cart() {
                   }}
                 />
 
-                {/* Product Details */}
                 <div className="cart-product-details">
-
                   <h3>{item.name}</h3>
 
                   <p className="product-price">
                     ₹{item.price} <span>per item</span>
                   </p>
-
                 </div>
 
                 {/* Quantity Controls */}
@@ -122,7 +119,6 @@ function Cart() {
                   <button
                     className="quantity-btn decrease"
                     onClick={() => handleDecrement(item)}
-                    aria-label="Decrease quantity"
                   >
                     −
                   </button>
@@ -134,7 +130,6 @@ function Cart() {
                   <button
                     className="quantity-btn increase"
                     onClick={() => handleIncrement(item)}
-                    aria-label="Increase quantity"
                   >
                     +
                   </button>
@@ -143,13 +138,10 @@ function Cart() {
 
                 {/* Subtotal */}
                 <div className="cart-subtotal">
-
                   <p>Subtotal:</p>
-
                   <h3>
                     ₹{item.price * item.quantity}
                   </h3>
-
                 </div>
 
                 {/* Remove Button */}
@@ -161,23 +153,24 @@ function Cart() {
                 </button>
 
               </div>
-
             ))}
 
           </div>
 
           {/* Cart Total */}
           <div className="cart-total">
+            <h1>Total Amount: ₹{totalAmount.toFixed(2)}</h1>
 
-            <h2>
-              🛍 Total Amount:
-              <span> ₹{totalAmount}</span>
-            </h2>
+            {/* Payment QR Code */}
+            <h3>Scan to Pay</h3>
 
+            <QRCode
+              value={`upi://pay?pa=9346508647@ybl&pn=vinaySura&am=${totalAmount.toFixed(2)}&cu=INR`}
+              size={180}
+            />
           </div>
 
         </>
-
       )}
 
     </div>
