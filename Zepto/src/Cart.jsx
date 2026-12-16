@@ -1,66 +1,185 @@
 
 import { useSelector, useDispatch } from "react-redux";
-import { removeFromCart } from "./CartSlice";
+
+import {
+  removeFromCart,
+  incrementCart,
+  decrementCart,
+  clearCart
+} from "./CartSlice";
+
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
 import "./Cart.css";
 
 function Cart() {
   const dispatch = useDispatch();
 
-  const cartItems = useSelector(state => state.cart);
+  const cartItems = useSelector((state) => state.cart);
 
+  // Calculate total amount
   const totalAmount = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
     0
   );
 
-  const handleRemove = (itemName) => {
-    dispatch(removeFromCart(itemName));
+  // Remove item
+  const handleRemove = (item) => {
+    dispatch(removeFromCart(item));
+    toast.error(`${item.name} removed from cart!`);
+  };
+
+  // Increase quantity
+  const handleIncrement = (item) => {
+    dispatch(incrementCart(item));
+    toast.success("Quantity increased!");
+  };
+
+  // Decrease quantity
+  const handleDecrement = (item) => {
+    if (item.quantity > 1) {
+      dispatch(decrementCart(item));
+      toast.info("Quantity decreased!");
+    } else {
+      toast.warning("Minimum quantity is 1. Use Remove to delete the item.");
+    }
+  };
+
+  // Clear entire cart
+  const handleClearCart = () => {
+    if (cartItems.length > 0) {
+      dispatch(clearCart());
+      toast.warning("Your cart has been cleared!");
+    }
   };
 
   return (
     <div className="cart-container">
-      <h1>My Shopping Cart 🛒</h1>
+
+      <ToastContainer
+        position="top-right"
+        autoClose={2000}
+        theme="colored"
+      />
+
+      <div className="cart-heading">
+        <h1>🛒 My Shopping Cart</h1>
+
+        {cartItems.length > 0 && (
+          <button
+            className="clear-cart-btn"
+            onClick={handleClearCart}
+          >
+            🗑 Clear Cart
+          </button>
+        )}
+      </div>
 
       {cartItems.length === 0 ? (
-        <h2>Your Cart is Empty!</h2>
+
+        <div className="empty-cart">
+          <h2>🛒</h2>
+          <h2>Your Cart is Empty!</h2>
+          <p>Add some delicious items to your cart.</p>
+        </div>
+
       ) : (
+
         <>
-          {cartItems.map(item => (
-            <div className="cart-item" key={item.name}>
 
-              <img
-                src={item.image}
-                alt={item.name}
-                width="100"
-                onError={e => {
-                  e.target.src =
-                    "https://placehold.co/100x100?text=Food";
-                }}
-              />
+          <div className="cart-items-list">
 
-              <h3>{item.name}</h3>
+            {cartItems.map((item) => (
 
-              <p>Price: ₹{item.price}</p>
+              <div className="cart-item" key={item.name}>
 
-              <p>Quantity: {item.quantity}</p>
+                {/* Product Image */}
+                <img
+                  className="cart-product-image"
+                  src={item.image}
+                  alt={item.name}
+                  onError={(e) => {
+                    e.target.src =
+                      "https://placehold.co/150x150?text=Food";
+                  }}
+                />
 
-              <h3>
-                Subtotal: ₹{item.price * item.quantity}
-              </h3>
+                {/* Product Details */}
+                <div className="cart-product-details">
 
-              <button
-                className="remove-btn"
-                onClick={() => handleRemove(item.name)}
-              >
-                Remove ❌
-              </button>
+                  <h3>{item.name}</h3>
 
-            </div>
-          ))}
+                  <p className="product-price">
+                    ₹{item.price} <span>per item</span>
+                  </p>
 
-          <h2>Total Amount: ₹{totalAmount}</h2>
+                </div>
+
+                {/* Quantity Controls */}
+                <div className="quantity-box">
+
+                  <button
+                    className="quantity-btn decrease"
+                    onClick={() => handleDecrement(item)}
+                    aria-label="Decrease quantity"
+                  >
+                    −
+                  </button>
+
+                  <span className="quantity-value">
+                    {item.quantity}
+                  </span>
+
+                  <button
+                    className="quantity-btn increase"
+                    onClick={() => handleIncrement(item)}
+                    aria-label="Increase quantity"
+                  >
+                    +
+                  </button>
+
+                </div>
+
+                {/* Subtotal */}
+                <div className="cart-subtotal">
+
+                  <p>Subtotal:</p>
+
+                  <h3>
+                    ₹{item.price * item.quantity}
+                  </h3>
+
+                </div>
+
+                {/* Remove Button */}
+                <button
+                  className="remove-btn"
+                  onClick={() => handleRemove(item)}
+                >
+                  🗑 Remove
+                </button>
+
+              </div>
+
+            ))}
+
+          </div>
+
+          {/* Cart Total */}
+          <div className="cart-total">
+
+            <h2>
+              🛍 Total Amount:
+              <span> ₹{totalAmount}</span>
+            </h2>
+
+          </div>
+
         </>
+
       )}
+
     </div>
   );
 }

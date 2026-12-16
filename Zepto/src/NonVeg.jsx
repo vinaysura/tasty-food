@@ -144,14 +144,9 @@ function NonVeg() {
     <div className="food-page">
 
       <ToastContainer
-        position="bottom-center"
+        position="top-right"
         autoClose={2000}
       />
-
-      <div className="page-heading">
-        <h1>Non-Vegetarian Food 🍗</h1>
-        <p>Delicious and freshly prepared non-veg dishes</p>
-      </div>
 
       <div className="food-grid">
 

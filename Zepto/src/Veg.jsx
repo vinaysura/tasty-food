@@ -49,14 +49,9 @@ function Veg() {
     <div className="food-page">
 
       <ToastContainer
-        position="bottom-center"
+        position="top-right"
         autoClose={2000}
       />
-
-      <div className="page-heading">
-        <h1>Vegetarian Food 🥗</h1>
-        <p>Fresh and delicious vegetarian dishes</p>
-      </div>
 
       <div className="food-grid">
 
